@@ -1,0 +1,17 @@
+project: FlowSense
+benchmark:
+  geometry: circular_cylinder
+  dimension: 2
+  flow_assumption: incompressible_newtonian
+  reynolds_numbers: []
+  output_fields: [u, v]
+observations:
+  modality: synthetic_particle_images
+  degradations: [particle_sparsity, gaussian_noise, blur, occlusion]
+training:
+  seed: 42
+  batch_size: 16
+  learning_rate: 0.001
+evaluation:
+  metrics: [relative_l2_velocity, divergence_error, vorticity_error]
+  split_by: simulation_case

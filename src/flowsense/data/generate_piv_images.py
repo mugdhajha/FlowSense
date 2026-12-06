@@ -54,10 +54,10 @@ def velocity(x, y):
 
 np.random.seed(42)
 
-N = 500
+N = 600
 
-x0 = np.random.uniform(-2.5, 7.5, N)
-y0 = np.random.uniform(-2.5, 2.5, N)
+x0 = np.random.uniform(-2.95, 7.95, N)
+y0 = np.random.uniform(-2.95, 2.95, N)
 
 outside = x0**2 + y0**2 > R**2
 
@@ -79,7 +79,7 @@ alive = np.ones(len(x), dtype=bool)
 # --------------------------------------------------
 
 dt = 0.02
-num_steps = 100
+num_steps = 5
 
 for step in range(num_steps):
 

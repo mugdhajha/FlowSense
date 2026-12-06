@@ -54,7 +54,7 @@ def velocity(x, y):
 
 np.random.seed(42)
 
-N = 600
+N = 900
 
 x0 = np.random.uniform(-2.95, 7.95, N)
 y0 = np.random.uniform(-2.95, 2.95, N)

@@ -130,3 +130,63 @@ Only one stochastic realization per configuration has been tested.
 The effects of particle count, seeding region and random variation
 have not yet been independently isolated.
 
+
+## Experiment 03 — Effect of Particle Density on Optical Flow
+
+### Objective
+Investigate how tracer-particle density influences
+image-based velocity reconstruction accuracy.
+
+### Fixed Configuration
+- Seeding region: [-2.95, 7.95] x [-2.95, 2.95]
+- Image dimensions: 512 x 256
+- Frame interval: 0.1 seconds
+- Particle spot size: sigma = 1.2
+- Random seed: 42
+- Optical flow: Farneback
+- Flow field: Potential flow around a circular cylinder
+
+### Experimental Variables
+- Low density: 300 particles
+- Medium density: 600 particles
+- High density: 900 particles
+
+### Results
+
+| Metric | 300 | 600 | 900 |
+|---|---:|---:|---:|
+| Overall horizontal MAE | 0.17835 | 0.04616 | 0.01159 |
+| Overall vertical MAE | 0.01416 | 0.00997 | 0.00756 |
+| Boundary horizontal MAE | 0.22906 | 0.11138 | 0.01933 |
+| Interior horizontal MAE | 0.16362 | 0.02722 | 0.00934 |
+| Cylinder horizontal MAE | 0.20963 | 0.07721 | 0.05469 |
+| Cylinder vertical MAE | 0.08539 | 0.06644 | 0.05258 |
+| Far-field horizontal velocity | 0.84621 | 0.96385 | 0.99109 |
+
+### Observations
+1. Increasing particle count improved all reported aggregate
+   velocity-error metrics across the three configurations.
+2. Horizontal MAE decreased by approximately 93.5% between
+   300 and 900 particles.
+3. Far-field velocity estimation approached the expected
+   free-stream velocity of 1.0.
+4. The cylinder region remained more challenging than the
+   overall domain, even at high particle density.
+
+### Interpretation
+Higher particle density appears to provide richer local
+image information, improving optical-flow displacement
+estimation under the current synthetic conditions.
+
+### Limitations
+- One random seed has been evaluated.
+- Multiple independent realizations are required.
+- Particle overlap and saturation have not been systematically
+  investigated.
+- The ground-truth comparison uses the steady velocity field
+  rather than trajectory-averaged particle velocity.
+- Results are specific to the current image resolution,
+  particle rendering and Farneback parameters.
+
+### Status
+Completed — Preliminary particle-density sweep.

@@ -190,3 +190,106 @@ estimation under the current synthetic conditions.
 
 ### Status
 Completed — Preliminary particle-density sweep.
+
+### Experiment 04A — Initial Noise Robustness Pilot
+
+**Objective:** Investigate how increasing Gaussian image noise affects Farnebäck optical-flow-based velocity reconstruction.
+
+**Experimental configuration:**
+- Particle count: 900 initially, 885 surviving after advection
+- Image dimensions: 512 × 256
+- Frame interval: 0.1 s
+- Particle spot sigma: 1.2 pixels
+- Noise standard deviations: 0, 1.5, 5, 10, 20
+- Background intensity mean: 3
+- Particle distribution: Fixed across noise conditions
+- Optical-flow method: Farnebäck
+
+**Results:**
+
+| Noise σ | Horizontal MAE | Vertical MAE |
+|---:|---:|---:|
+| 0 | 0.0115 | 0.0073 |
+| 1.5 | 0.0118 | 0.0076 |
+| 5 | 0.0128 | 0.0092 |
+| 10 | 0.0149 | 0.0117 |
+| 20 | 0.0192 | 0.0187 |
+
+**Regional results at noise σ = 20:**
+
+| Region | Horizontal MAE |
+|---|---:|
+| Boundary | 0.02385 |
+| Interior | 0.01785 |
+| Cylinder | 0.05596 |
+
+**Far-field result at noise σ = 20:**
+- Estimated horizontal velocity: 0.99743
+- Expected horizontal velocity: 1.0
+
+**Observations:**
+1. Horizontal and vertical reconstruction errors increased with image noise.
+2. Vertical error showed a particularly strong increase at higher noise levels.
+3. Boundary error was higher than interior error.
+4. Cylinder-region error remained substantially higher than the other regions.
+5. The mean far-field horizontal velocity remained close to the expected free-stream velocity.
+
+**Limitations:**
+- Only one random noise realization was used for each noise level.
+- Different noise levels used different random noise realizations.
+- Results were preliminary and required repeated evaluations to assess variability.
+- The comparison between apparent image motion and Eulerian ground-truth velocity requires further validation, especially near the cylinder.
+
+**Conclusion:** The pilot experiment indicated that increasing Gaussian image noise degrades optical-flow reconstruction accuracy. A repeated multi-seed experiment was subsequently conducted to assess the consistency of this trend.
+
+**Output files:**
+- `noise
+
+### Experiment 04B — Multi-seed Noise Robustness
+
+**Objective:** Evaluate the sensitivity of Farnebäck optical-flow-based velocity reconstruction to increasing Gaussian image noise.
+
+**Experimental configuration:**
+- Particle count: 900 initially, 885 surviving after advection
+- Image dimensions: 512 × 256
+- Frame interval: 0.1 s
+- Particle spot sigma: 1.2 pixels
+- Noise standard deviations: 0, 1.5, 5, 10, 20
+- Noise realizations: 10 per noise level
+- Particle distribution and underlying flow field: fixed
+- Optical-flow method: Farnebäck
+
+**Key results:**
+
+| Noise σ | Horizontal MAE | Vertical MAE |
+|---:|---:|---:|
+| 0 | 0.01147 | 0.00724 |
+| 1.5 | 0.01165 | 0.00757 |
+| 5 | 0.01284 | 0.00932 |
+| 10 | 0.01483 | 0.01230 |
+| 20 | 0.01871 | 0.01868 |
+
+**Regional observations:**
+- Boundary horizontal MAE increased from 0.01945 to 0.02393.
+- Interior horizontal MAE increased from 0.00915 to 0.01720.
+- Cylinder-region horizontal MAE remained approximately 0.055.
+
+**Findings:**
+1. Both horizontal and vertical errors increased monotonically with noise.
+2. Vertical error exhibited a larger relative increase than horizontal error.
+3. Boundary and interior regions showed different noise sensitivities.
+4. The cylinder region had substantially higher baseline error and comparatively little sensitivity to noise.
+5. Variation across the ten noise realizations was small relative to the overall increase in error.
+
+**Limitations:**
+- Only one underlying particle distribution and one steady potential-flow field were used.
+- The zero-noise condition is deterministic and therefore has zero across-seed standard deviation.
+- Optical-flow estimates represent apparent image motion, whereas the reference is an Eulerian velocity field sampled at pixel locations. This comparison requires further validation, particularly near the cylinder.
+- The results are preliminary and do not establish generalization to unsteady or experimentally measured flows.
+
+**Conclusion:** The experiment provides preliminary evidence that increasing Gaussian image noise degrades optical-flow reconstruction accuracy under the current synthetic setup. The magnitude of degradation varies spatially and between velocity components.
+
+**Output files:**
+- `noise_repeated_individual_results.csv`
+- `noise_repeated_summary.csv`
+- `noise_repeated_plot.png`

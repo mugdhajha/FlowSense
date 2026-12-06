@@ -140,8 +140,9 @@ for step in range(num_steps):
     alive[ids[~valid]] = False
 
 
+
 # --------------------------------------------------
-# 5. RENDER PARTICLES AS GRAYSCALE IMAGE SPOTS
+# 5. RENDER CLEAN PARTICLE IMAGES
 # --------------------------------------------------
 
 HEIGHT = 256
@@ -150,11 +151,10 @@ WIDTH = 512
 sigma = 1.2
 peak_intensity = 220
 
-rng = np.random.default_rng(42)
-
 
 def render_image(px, py):
 
+    # Start with a completely black image
     image = np.zeros((HEIGHT, WIDTH), dtype=np.float32)
 
     # Convert physical coordinates to pixel coordinates
@@ -190,9 +190,7 @@ def render_image(px, py):
 
         image[y_min:y_max, x_min:x_max] += gaussian
 
-    # Add simple background camera noise
-    image += rng.normal(3, 1.5, image.shape)
-
+    # No noise is added here!
     return np.clip(image, 0, 255).astype(np.uint8)
 
 
@@ -214,7 +212,7 @@ output_dir = Path("data/synthetic")
 output_dir.mkdir(parents=True, exist_ok=True)
 
 plt.imsave(
-    output_dir / "frame_1.png",
+    output_dir / "frame_1_clean.png",
     frame_1,
     cmap="gray",
     vmin=0,
@@ -222,7 +220,7 @@ plt.imsave(
 )
 
 plt.imsave(
-    output_dir / "frame_2.png",
+    output_dir / "frame_2_clean.png",
     frame_2,
     cmap="gray",
     vmin=0,

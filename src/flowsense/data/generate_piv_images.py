@@ -194,61 +194,88 @@ def render_image(px, py):
     return np.clip(image, 0, 255).astype(np.uint8)
 
 
-# --------------------------------------------------
-# 6. GENERATE TWO CONSECUTIVE FRAMES
-# --------------------------------------------------
-
-frame_1 = render_image(x_initial, y_initial)
-
-# Use only particles that survived the simulation
-frame_2 = render_image(x[alive], y[alive])
-
 
 # --------------------------------------------------
-# 7. SAVE IMAGES AND GROUND-TRUTH DATA
+# 6. GENERATE MULTIPLE PARTICLE-DENSITY CONDITIONS
 # --------------------------------------------------
 
-output_dir = Path("data/synthetic")
-output_dir.mkdir(parents=True, exist_ok=True)
+particle_counts = [150, 300, 600, 900]
 
-plt.imsave(
-    output_dir / "frame_1_clean.png",
-    frame_1,
-    cmap="gray",
-    vmin=0,
-    vmax=255
-)
+output_root = Path("data/synthetic")
+output_root.mkdir(parents=True, exist_ok=True)
 
-plt.imsave(
-    output_dir / "frame_2_clean.png",
-    frame_2,
-    cmap="gray",
-    vmin=0,
-    vmax=255
-)
+for count in particle_counts:
 
-# Save coordinates of particles present in both frames
-np.savez_compressed(
-    output_dir / "particle_ground_truth.npz",
-    x_initial=x_initial[alive],
-    y_initial=y_initial[alive],
-    x_final=x[alive],
-    y_final=y[alive],
-    dt=dt * num_steps
-)
+    # Select the first 'count' particles
+    # from the same master population.
+
+    x_initial_subset = x_initial[:count]
+    y_initial_subset = y_initial[:count]
+
+    x_final_subset = x[:count]
+    y_final_subset = y[:count]
+
+    alive_subset = alive[:count]
+
+    # Frame 1: all selected initial particles
+    frame_1 = render_image(
+        x_initial_subset,
+        y_initial_subset
+    )
+
+    # Frame 2: only selected particles that survived
+    frame_2 = render_image(
+        x_final_subset[alive_subset],
+        y_final_subset[alive_subset]
+    )
+
+    # Create separate folder for each density
+    output_dir = output_root / f"density_{count}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save clean images
+    plt.imsave(
+        output_dir / "frame_1.png",
+        frame_1,
+        cmap="gray",
+        vmin=0,
+        vmax=255
+    )
+
+    plt.imsave(
+        output_dir / "frame_2.png",
+        frame_2,
+        cmap="gray",
+        vmin=0,
+        vmax=255
+    )
+
+    # Save corresponding particle ground truth
+    np.savez_compressed(
+        output_dir / "particle_ground_truth.npz",
+        x_initial=x_initial_subset[alive_subset],
+        y_initial=y_initial_subset[alive_subset],
+        x_final=x_final_subset[alive_subset],
+        y_final=y_final_subset[alive_subset],
+        dt=dt * num_steps
+    )
+
+    print(f"\nGenerated density condition: {count}")
+    print("Initial particles:", len(x_initial_subset))
+    print("Surviving particles:", np.sum(alive_subset))
 
 
 # --------------------------------------------------
-# 8. DISPLAY THE IMAGE PAIR
+# 7. DISPLAY THE DENSEST CONDITION
 # --------------------------------------------------
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
 axes[0].imshow(frame_1, cmap="gray", vmin=0, vmax=255)
-axes[0].set_title("Frame 1: Initial Particles")
+axes[0].set_title("Frame 1: 900-particle condition")
 
 axes[1].imshow(frame_2, cmap="gray", vmin=0, vmax=255)
-axes[1].set_title("Frame 2: Advected Particles")
+axes[1].set_title("Frame 2: 900-particle condition")
 
 for ax in axes:
     ax.axis("off")
@@ -256,9 +283,4 @@ for ax in axes:
 plt.tight_layout()
 plt.show()
 
-print("Synthetic PIV images generated!")
-print("Frame dimensions:", frame_1.shape)
-print("Initial particles:", len(x_initial))
-print("Surviving particles:", np.sum(alive))
-print("Time interval:", dt * num_steps, "seconds")
-print("Saved inside:", output_dir)
+print("\nAll particle-density datasets generated!")

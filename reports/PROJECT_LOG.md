@@ -293,3 +293,115 @@ Completed — Preliminary particle-density sweep.
 - `noise_repeated_individual_results.csv`
 - `noise_repeated_summary.csv`
 - `noise_repeated_plot.png`
+
+### Experiment 05A — Particle-Density Pilot
+
+**Objective:** Investigate how particle-image density affects Farnebäck optical-flow-based velocity reconstruction accuracy.
+
+**Experimental configuration:**
+- Particle counts requested: 150, 300, 600, 900
+- Actual initial particle counts: 150, 299, 597, 885
+- Surviving particles: 150, 299, 597, 885
+- Image dimensions: 512 × 256
+- Frame interval: 0.1 s
+- Particle spot sigma: 1.2 pixels
+- Particle distribution: Nested subsets of one master population
+- Optical-flow method: Farnebäck
+- Noise: No added random noise
+
+**Overall results:**
+
+| Actual initial particles | Horizontal MAE | Vertical MAE |
+|---:|---:|---:|
+| 150 | 0.39328 | 0.01768 |
+| 299 | 0.15320 | 0.01275 |
+| 597 | 0.03570 | 0.00864 |
+| 885 | 0.01147 | 0.00724 |
+
+**Far-field results:**
+
+| Particles | Estimated horizontal velocity |
+|---:|---:|
+| 150 | 0.49998 |
+| 299 | 0.90038 |
+| 597 | 0.95499 |
+| 885 | 0.99120 |
+
+Expected free-stream horizontal velocity: 1.0.
+
+**Regional observations:**
+- Boundary horizontal MAE decreased from 0.46356 to 0.01945.
+- Interior horizontal MAE decreased from 0.37287 to 0.00915.
+- Cylinder-region horizontal MAE decreased from 0.32797 to 0.05489.
+- The cylinder region retained comparatively high error even at the highest particle density.
+
+**Findings:**
+1. Both horizontal and vertical reconstruction errors decreased monotonically with increasing particle count.
+2. Horizontal reconstruction showed a particularly substantial improvement.
+3. Far-field velocity estimates approached the expected free-stream velocity as particle density increased.
+4. Boundary and interior reconstruction accuracy improved substantially.
+5. Near-cylinder reconstruction remained comparatively challenging.
+
+**Limitations:**
+- Only one master particle distribution was used.
+- Density conditions are nested subsets, not independent particle realizations.
+- Farnebäck generates dense estimates even in regions with insufficient image texture.
+- Pixel-level Eulerian ground-truth comparison may not fully represent particle-trajectory reconstruction accuracy.
+- Results are preliminary and require repetition using independent master particle distributions.
+
+**Conclusion:** Under the current synthetic potential-flow setup, increasing particle-image density substantially improves Farnebäck optical-flow reconstruction accuracy. The result provides preliminary evidence that sparse visual observations present a significant reconstruction challenge.
+
+**Output files:**
+- `density_results.csv`
+- `density_robustness_plot.png`
+
+### Experiment 05B — Repeated Particle-Density Evaluation
+
+**Objective:** Investigate whether the relationship between particle density and optical-flow reconstruction accuracy observed in Experiment 05A remains consistent across independently generated particle arrangements.
+
+**Experimental setup:**
+- Particle counts: 150, 300, 600, and 900.
+- Independent particle arrangements: 10 random seeds.
+- Total evaluations: 40.
+- Each seed generated a master population of exactly 900 particles.
+- Lower-density conditions were created using nested subsets of the master population.
+- Particle advection: Fourth-order Runge–Kutta (RK4).
+- Frame interval: 0.1 seconds.
+- Image resolution: 512 × 256 pixels.
+- Particle rendering: Gaussian intensity spots, with no added noise.
+- Optical-flow method: OpenCV Farnebäck dense optical flow.
+- Evaluation: Overall, boundary, interior, and cylinder-region velocity MAE, along with far-field velocity diagnostics.
+
+**Results — Mean ± standard deviation across 10 seeds:**
+
+| Particle count | Horizontal MAE | Vertical MAE |
+|---:|---:|---:|
+| 150 | 0.40447 ± 0.01921 | 0.01973 ± 0.00106 |
+| 300 | 0.17105 ± 0.01323 | 0.01352 ± 0.00138 |
+| 600 | 0.04187 ± 0.00475 | 0.00891 ± 0.00082 |
+| 900 | 0.01670 ± 0.00259 | 0.00716 ± 0.00056 |
+
+**Key findings:**
+- Horizontal velocity MAE decreased by approximately 95.9% between 150 and 900 particles.
+- Vertical velocity MAE decreased by approximately 63.7%.
+- Boundary-region horizontal MAE decreased from 0.48815 to 0.03746.
+- Interior-region horizontal MAE decreased from 0.38017 to 0.01067.
+- Cylinder-region horizontal MAE decreased from 0.44061 to 0.05418, but remained substantially higher than interior-region error.
+- Mean far-field horizontal velocity improved from 0.58166 to 0.98011, approaching the imposed free-stream velocity of 1.0.
+
+**Interpretation:**
+
+The repeated evaluation confirms the monotonic improvement in reconstruction accuracy with increasing particle density observed in Experiment 05A. The trend persists across ten independent particle arrangements, suggesting that it is not an artefact of a single random particle distribution.
+
+The results also reveal spatially non-uniform reconstruction accuracy. Errors remain relatively high near the cylinder and image boundaries, even at the highest particle density.
+
+**Limitations:**
+- All trials use the same steady potential-flow field.
+- Independent seeds vary particle arrangements, not flow conditions.
+- Synthetic images use simplified Gaussian particle rendering without realistic camera effects.
+- Farnebäck optical flow estimates apparent image motion, which is not necessarily identical to the underlying Eulerian velocity at every pixel.
+- The current experiment does not establish generalization to real PIV data or unsteady wake flows.
+
+**Conclusion:**
+
+Particle density is an important factor influencing optical-flow reconstruction accuracy under the current synthetic conditions. The repeated trials provide stronger evidence for this relationship and establish a baseline for subsequent robustness and physics-guided reconstruction experiments.

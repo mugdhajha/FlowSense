@@ -405,3 +405,72 @@ The results also reveal spatially non-uniform reconstruction accuracy. Errors re
 **Conclusion:**
 
 Particle density is an important factor influencing optical-flow reconstruction accuracy under the current synthetic conditions. The repeated trials provide stronger evidence for this relationship and establish a baseline for subsequent robustness and physics-guided reconstruction experiments.
+
+
+## Experiment 06 — Combined Particle Density and Noise Robustness
+
+**Status:** Completed  
+**Date:** December 2026
+
+### Objective
+Investigate how particle density and additive Gaussian image noise jointly affect optical-flow-based velocity reconstruction.
+
+### Experimental configuration
+- Particle counts: 150, 300, 600, 900
+- Noise standard deviations: 0, 5, 10
+- Independent particle arrangements: 10
+- Total evaluations: 120
+- Optical-flow method: Farnebäck
+- Ground truth: Steady potential flow around a circular cylinder
+
+### Key findings
+
+1. Increasing particle density substantially improved horizontal and vertical velocity reconstruction.
+2. Vertical velocity MAE increased consistently with noise across all tested densities.
+3. Horizontal velocity MAE showed an unexpected response:
+   - At 150, 300 and 600 particles, increasing noise reduced mean horizontal MAE.
+   - At 900 particles, increasing noise increased mean horizontal MAE.
+4. The improvement at lower densities was reproducible in the paired comparisons across the ten particle arrangements.
+
+### Preliminary spatial and texture diagnostic
+
+A follow-up diagnostic was conducted for seed 0 with 150 particles, comparing noise levels 0 and 10.
+
+Horizontal MAE:
+- Sigma 0: 0.39839
+- Sigma 10: 0.36912
+
+Vertical MAE:
+- Sigma 0: 0.02109
+- Sigma 10: 0.03306
+
+Spatial analysis showed:
+- 47.20% of valid pixels experienced reduced horizontal error.
+- 52.80% experienced increased horizontal error.
+
+Local image variance was used as a proxy for image texture.
+
+Spearman correlation between local variance and change in horizontal absolute error:
+- Correlation: 0.57325
+- Reported p-value: numerical underflow to 0.0; statistical significance requires more careful spatially aware analysis.
+
+Zero-texture regions:
+- Mean error change: -0.08275
+- Pixels improved: 87.18%
+
+Positive-texture regions generally showed increased horizontal error.
+
+### Interpretation and limitations
+
+The preliminary diagnostic suggests that the noise response is spatially dependent and associated with local image texture.
+
+This is not yet established as a general effect. The texture analysis was performed on one particle arrangement and must be repeated across independent seeds.
+
+Local image variance is a proxy for image texture, not a direct measurement of particle density.
+
+The synthetic flow is steady inviscid potential flow, and the observations are simplified synthetic tracer images. Results should not be generalized to experimental turbulent PIV.
+
+### Next steps
+- Validate the texture-error relationship across all ten particle arrangements.
+- Investigate the interaction between image texture and optical-flow estimation.
+- Proceed towards physics-guided reconstruction and physical consistency evaluation.

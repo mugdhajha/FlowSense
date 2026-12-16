@@ -474,3 +474,57 @@ The synthetic flow is steady inviscid potential flow, and the observations are s
 - Validate the texture-error relationship across all ten particle arrangements.
 - Investigate the interaction between image texture and optical-flow estimation.
 - Proceed towards physics-guided reconstruction and physical consistency evaluation.
+
+
+## Experiment 07A — Physical Consistency Evaluation: Divergence Analysis
+
+**Status:** Completed
+
+### Objective
+Investigate whether increasing particle density improves the physical consistency of velocity fields reconstructed using Farnebäck optical flow.
+
+### Methodology
+- Evaluated 4 particle densities: 150, 300, 600 and 900 particles.
+- Used 10 independent particle arrangements per density.
+- Total evaluations: 40.
+- Reconstructed velocity fields using the existing Farnebäck optical-flow pipeline.
+- Calculated the divergence:
+
+  \[
+  \nabla \cdot \mathbf{u} =
+  \frac{\partial u}{\partial x}+
+  \frac{\partial v}{\partial y}
+  \]
+
+- Interpolated the ground-truth velocity field onto the image grid before calculating its numerical divergence.
+- Used a common evaluation region, excluding the cylinder vicinity and outer domain boundaries.
+- Evaluated mean absolute divergence, RMS divergence, maximum absolute divergence and 99th-percentile absolute divergence.
+
+### Results and Observations
+1. Optical-flow reconstructions exhibited substantially higher divergence than the numerical ground-truth baseline.
+2. Mean absolute divergence and RMS divergence decreased consistently as particle density increased.
+3. The 900-particle condition exhibited considerably better physical consistency than the 150-particle condition.
+4. The divergence distribution was strongly skewed, with localized regions contributing disproportionately to extreme values.
+5. The density trend is consistent with the improvement in velocity reconstruction accuracy observed in Experiment 05.
+
+### Interpretation
+Increasing particle density appears to improve both velocity reconstruction accuracy and the physical consistency of the estimated velocity field.
+
+However, low divergence does not necessarily imply accurate velocity reconstruction. Both properties must be evaluated independently.
+
+### Limitations
+- The experiment uses a steady, inviscid potential-flow benchmark.
+- Results represent variation across particle arrangements, not independent flow simulations.
+- Numerical differentiation can amplify local optical-flow errors.
+- The findings have not yet been validated on transient viscous flows.
+
+### Output Files
+- `src/flowsense/models/evaluate_divergence.py`
+- `src/flowsense/models/evaluate_divergence_repeated.py`
+- `data/processed/divergence_repeated_individual.csv`
+- `data/processed/divergence_repeated_summary.csv`
+- `data/processed/divergence_repeated_plot.png`
+- `data/processed/divergence_seed0_density900.png`
+
+### Next Step
+**Experiment 07B:** Investigate whether a divergence-free projection can improve physical consistency while preserving velocity reconstruction accuracy.

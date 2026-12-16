@@ -501,21 +501,36 @@ Investigate whether increasing particle density improves the physical consistenc
 - Evaluated mean absolute divergence, RMS divergence, maximum absolute divergence and 99th-percentile absolute divergence.
 
 ### Results and Observations
-1. Optical-flow reconstructions exhibited substantially higher divergence than the numerical ground-truth baseline.
-2. Mean absolute divergence and RMS divergence decreased consistently as particle density increased.
-3. The 900-particle condition exhibited considerably better physical consistency than the 150-particle condition.
-4. The divergence distribution was strongly skewed, with localized regions contributing disproportionately to extreme values.
+
+Results are reported as mean ± standard deviation across 10 independent particle arrangements.
+
+| Particle count | Mean absolute divergence | RMS divergence | 99th percentile absolute divergence |
+|---:|---:|---:|---:|
+| 150 | 1.2479 ± 0.1016 | 4.1132 ± 0.1981 | 20.4114 ± 0.2508 |
+| 300 | 0.9697 ± 0.1388 | 3.4551 ± 0.3087 | 19.3520 ± 0.6915 |
+| 600 | 0.3683 ± 0.0630 | 1.7610 ± 0.2887 | 8.9756 ± 3.1404 |
+| 900 | 0.1638 ± 0.0364 | 0.7111 ± 0.3200 | 1.7590 ± 0.5961 |
+
+Additional observations:
+
+1. Mean absolute divergence decreased by approximately 86.9% between 150 and 900 particles.
+2. RMS divergence decreased by approximately 82.7% over the same density range.
+3. The 99th-percentile absolute divergence also decreased substantially, indicating improvement in the upper tail of the divergence distribution.
+4. Mean maximum absolute divergence decreased from approximately 30.08 to 20.66, although substantial extreme local values remained.
 5. The density trend is consistent with the improvement in velocity reconstruction accuracy observed in Experiment 05.
 
 ### Interpretation
-Increasing particle density appears to improve both velocity reconstruction accuracy and the physical consistency of the estimated velocity field.
 
-However, low divergence does not necessarily imply accurate velocity reconstruction. Both properties must be evaluated independently.
+Increasing particle density appears to improve both velocity reconstruction accuracy and physical consistency, as measured by numerical divergence.
+
+The improvement is particularly pronounced between 300 and 600 particles. However, low divergence does not necessarily imply accurate velocity reconstruction. Both properties must be evaluated independently.
 
 ### Limitations
+
 - The experiment uses a steady, inviscid potential-flow benchmark.
 - Results represent variation across particle arrangements, not independent flow simulations.
 - Numerical differentiation can amplify local optical-flow errors.
+- Maximum divergence remains sensitive to isolated extreme values.
 - The findings have not yet been validated on transient viscous flows.
 
 ### Output Files
